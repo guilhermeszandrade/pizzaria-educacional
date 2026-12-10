@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard gerencial{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>{% endblock %}
+{% block content %}
+<div class="workspace-shell">{% include 'workspace_sidebar.html' %}<div class="workspace-main">
+<section class="section admin-section"><div class="section-heading"><div><span class="eyebrow">VISÃO DO NEGÓCIO</span><h1>Dashboard gerencial</h1><p class="muted">Indicadores calculados a partir dos pedidos não cancelados.</p></div><div class="admin-actions"><a href="{{ url_for('admin.products') }}" class="button button-outline">Produtos</a><a href="{{ url_for('admin.coupons') }}" class="button">Cupons</a></div></div>
+<div class="filter-bar"><label>De <input type="date" id="analytics-start"></label><label>Até <input type="date" id="analytics-end"></label><button class="button button-small" id="analytics-filter">Aplicar período</button></div>
+<div class="kpi-grid"><article class="kpi-card"><span>Faturamento</span><strong id="kpi-revenue">—</strong><small>Pedidos não cancelados</small></article><article class="kpi-card"><span>Pedidos</span><strong id="kpi-orders">—</strong><small>Volume no período</small></article><article class="kpi-card"><span>Ticket médio</span><strong id="kpi-ticket">—</strong><small>Faturamento ÷ pedidos</small></article></div>
+<div class="charts-grid"><article class="panel chart-panel"><div class="panel-heading"><h2>Faturamento por mês</h2><span class="muted">R$</span></div><div class="chart-container"><canvas id="revenue-chart" aria-label="Faturamento mensal"></canvas></div></article><article class="panel chart-panel"><div class="panel-heading"><h2>Pedidos por canal</h2><span class="muted">Site × PDV</span></div><div class="chart-container"><canvas id="channel-chart" aria-label="Pedidos por canal"></canvas></div></article><article class="panel chart-panel"><div class="panel-heading"><h2>Sabores mais vendidos</h2><span class="muted">Pizza inteira ou meia unidade</span></div><div class="chart-container"><canvas id="flavor-chart" aria-label="Ranking de sabores"></canvas></div></article><article class="panel chart-panel"><div class="panel-heading"><h2>Desempenho da equipe</h2><span class="muted">Vendas no PDV</span></div><div class="chart-container"><canvas id="employee-chart" aria-label="Desempenho dos funcionários"></canvas></div></article></div>
+<article class="panel quarter-panel"><h2>Comparativo por trimestre</h2><div class="table-wrap"><table><thead><tr><th>Trimestre</th><th>Pedidos</th><th>Faturamento</th></tr></thead><tbody id="quarter-table"><tr><td colspan="3">Carregando indicadores...</td></tr></tbody></table></div></article>
+</section>
+</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% endblock %}

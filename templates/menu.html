@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Cardápio artesanal{% endblock %}
+{% block content %}
+<section class="hero hero-menu">
+  <div class="hero-copy"><span class="eyebrow">MASSA DE LONGA FERMENTAÇÃO · INGREDIENTES DE VERDADE</span><h1>Uma boa pizza<br><em>reúne pessoas.</em></h1><p>Escolha seus sabores favoritos, personalize sua pizza e deixe o forno com o resto.</p><a class="button" href="#cardapio">Explorar cardápio <span>↓</span></a></div>
+  <div class="hero-art"><div class="hero-stamp">FEITA<br>COM<br>AFETO</div><div class="pizza-illustration" aria-hidden="true">🍕</div><span class="hero-caption">ASSADA NA HORA</span></div>
+</section>
+<section class="section menu-section" id="cardapio">
+  <div class="section-heading"><div><span class="eyebrow">ESCOLHA O SEU PEDIDO</span><h2>Nosso cardápio</h2></div><label class="search-field"><span aria-hidden="true">⌕</span><input type="search" id="menu-search" placeholder="Buscar no cardápio..." aria-label="Buscar produto"></label></div>
+  <div class="category-tabs" role="group" aria-label="Filtrar categorias"><button class="category-tab active" data-filter="all">Tudo</button>{% for category in categories %}<button class="category-tab" data-filter="{{ category.slug }}">{{ category.name }}</button>{% endfor %}</div>
+  <div class="product-grid" id="product-grid">
+    {% for product in products %}
+    <article class="product-card" data-category="{{ product.category_slug }}" data-name="{{ product.name|lower }}" data-type="{{ product.product_type }}">
+      <div class="product-image {% if product.product_type == 'PIZZA' %}pizza-image{% else %}other-image{% endif %}">
+        {% if product.product_type == 'PIZZA' %}<span aria-hidden="true">🍕</span>{% elif product.product_type == 'DRINK' %}<span aria-hidden="true">🥤</span>{% else %}<span aria-hidden="true">🍰</span>{% endif %}
+        {% if loop.index == 1 %}<span class="product-tag">Queridinha</span>{% endif %}
+      </div>
+      <div class="product-info"><span class="product-category">{{ product.category_name }}</span><h3>{{ product.name }}</h3><p>{{ product.description or 'Uma combinação especial da casa.' }}</p>
+        <div class="product-card-bottom"><strong>{% if product.product_type == 'PIZZA' %}A partir de R$ {{ '%.2f'|format((pizza_prices|selectattr('product_id','equalto',product.id)|map(attribute='price')|list|min) if (pizza_prices|selectattr('product_id','equalto',product.id)|list) else 0)|replace('.', ',') }}{% else %}R$ {{ '%.2f'|format(product.base_price)|replace('.', ',') }}{% endif %}</strong>
+          {% if product.product_type == 'PIZZA' %}<button class="button button-small" data-pizza-open="{{ product.id }}" data-product-name="{{ product.name }}">Personalizar</button>{% else %}<button class="button button-small" data-add-simple="{{ product.id }}">Adicionar +</button>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+    <p class="empty-state" id="menu-empty" hidden>Nenhum produto encontrado. Tente outra busca.</p>
+  </div>
+</section>
+<section class="delivery-banner"><div><span class="eyebrow">PEÇA SEM SAIR DE CASA</span><h2>O próximo encontro<br>começa no seu endereço.</h2><p>Consulte a taxa de entrega informando seu CEP na finalização do pedido.</p></div><a href="{{ url_for('customer.cart_page') }}" class="button button-light">Ver carrinho</a></section>
+
+<div class="modal-backdrop" id="pizza-modal" hidden>
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pizza-modal-title">
+    <button class="modal-close" type="button" data-modal-close aria-label="Fechar">×</button>
+    <span class="eyebrow">MONTE DO SEU JEITO</span><h2 id="pizza-modal-title">Personalize sua pizza</h2>
+    <p class="muted">Você pode escolher um ou dois sabores. Na pizza meio a meio, vale o sabor de maior preço.</p>
+    <form id="pizza-form">
+      <input type="hidden" id="pizza-product-id">
+      <label>Tamanho<select id="pizza-size" required><option value="">Selecione o tamanho</option>{% for size in sizes %}<option value="{{ size.id }}">{{ size.name }} · {{ size.diameter_cm }} cm · {{ size.slices }} fatias</option>{% endfor %}</select></label>
+      <label>Primeiro sabor<select id="pizza-flavor-one" required>{% for product in products if product.product_type == 'PIZZA' %}<option value="{{ product.id }}">{{ product.name }}</option>{% endfor %}</select></label>
+      <label>Segundo sabor (opcional)<select id="pizza-flavor-two"><option value="">Pizza inteira do primeiro sabor</option>{% for product in products if product.product_type == 'PIZZA' %}<option value="{{ product.id }}">{{ product.name }}</option>{% endfor %}</select></label>
+      <label>Borda<select id="pizza-crust">{% for crust in crusts %}<option value="{{ crust.id }}">{{ crust.name }}{% if crust.additional_price > 0 %} (+ R$ {{ '%.2f'|format(crust.additional_price)|replace('.', ',') }}){% endif %}</option>{% endfor %}</select></label>
+      <div class="price-preview"><span>Preço calculado</span><strong id="pizza-price">Selecione o tamanho</strong></div>
+      <button class="button button-block" type="submit">Adicionar ao carrinho</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/menu.js') }}" defer></script>{% endblock %}

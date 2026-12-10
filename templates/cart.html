@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Seu carrinho{% endblock %}
+{% block content %}
+<section class="section narrow-section"><span class="eyebrow">QUASE LÁ</span><h1>Seu carrinho</h1>
+{% if lines %}<div class="cart-layout"><div class="cart-lines">{% for line in lines %}<article class="cart-line"><div class="cart-line-icon">{% if line.item_name.startswith('Pizza') %}🍕{% else %}🥤{% endif %}</div><div class="cart-line-info"><h3>{{ line.item_name }}</h3><span>{{ line.quantity }} unidade(s) · R$ {{ '%.2f'|format(line.unit_price)|replace('.', ',') }} cada</span></div><strong>R$ {{ '%.2f'|format(line.line_total)|replace('.', ',') }}</strong><button type="button" class="remove-item" data-cart-remove="{{ loop.index0 }}" aria-label="Remover item">×</button></article>{% endfor %}</div><aside class="summary-card"><h2>Resumo</h2><div class="summary-row"><span>Subtotal</span><strong>R$ {{ '%.2f'|format(subtotal)|replace('.', ',') }}</strong></div><div class="summary-row muted"><span>Entrega</span><span>Calculada no checkout</span></div><div class="summary-total"><span>Total parcial</span><strong>R$ {{ '%.2f'|format(subtotal)|replace('.', ',') }}</strong></div><a href="{{ url_for('customer.checkout') }}" class="button button-block">Continuar para entrega</a><a href="{{ url_for('public.menu') }}" class="back-link">← Continuar comprando</a></aside></div>
+{% else %}<div class="empty-cart"><span>🛒</span><h2>Seu carrinho está vazio</h2><p>Escolha uma pizza ou algo gostoso para acompanhar.</p><a href="{{ url_for('public.menu') }}" class="button">Ver cardápio</a></div>{% endif %}
+</section>
+{% endblock %}

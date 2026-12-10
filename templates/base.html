@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#D9381E">
+  <title>{% block title %}Forno da Vila{% endblock %} | Pizzaria Escola</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('public.menu') }}"><span class="brand-mark">F</span><span>Forno <em>da Vila</em></span></a>
+    <button class="icon-button mobile-menu-toggle" aria-label="Abrir menu" aria-expanded="false" data-menu-toggle>☰</button>
+    <nav class="main-nav" data-main-nav>
+      <a href="{{ url_for('public.menu') }}">Cardápio</a>
+      <a href="{{ url_for('public.about') }}">Sobre nós</a>
+      {% if current_user and current_user.role == 'CLIENT' %}<a href="{{ url_for('customer.profile') }}">Meus pedidos</a>{% endif %}
+      {% if current_user and current_user.role in ['STAFF', 'ADMIN'] %}<a href="{{ url_for('staff.queue') }}">Operação</a>{% endif %}
+      {% if current_user and current_user.role == 'ADMIN' %}<a href="{{ url_for('admin.dashboard') }}">Gestão</a>{% endif %}
+    </nav>
+    <div class="header-actions">
+      <button class="cart-link cart-trigger" type="button" data-cart-drawer-open aria-label="Abrir carrinho">Carrinho <span class="cart-count">{{ cart_count }}</span></button>
+      {% if current_user %}
+        <a class="user-link" href="{{ url_for('customer.profile') if current_user.role == 'CLIENT' else (url_for('admin.dashboard') if current_user.role == 'ADMIN' else url_for('staff.queue')) }}">{{ current_user.name.split(' ')[0] }}</a>
+        <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-button" type="submit">Sair</button></form>
+      {% else %}<a class="button button-small" href="{{ url_for('auth.login') }}">Entrar</a>{% endif %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack" aria-live="polite">{% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+  <div class="drawer-backdrop" id="cart-drawer" hidden>
+    <aside class="cart-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+      <div class="drawer-heading"><div><span class="eyebrow">SEU PEDIDO</span><h2 id="cart-drawer-title">Carrinho</h2></div><button type="button" class="modal-close" data-cart-drawer-close aria-label="Fechar carrinho">×</button></div>
+      <div id="drawer-items" class="drawer-items"><p class="muted">Carregando itens...</p></div>
+      <div class="drawer-footer"><div class="summary-total"><span>Subtotal</span><strong id="drawer-subtotal">R$ 0,00</strong></div><a href="{{ url_for('customer.cart_page') }}" class="button button-block">Ver carrinho e finalizar</a></div>
+    </aside>
+  </div>
+  <footer class="site-footer"><div><strong>Forno da Vila</strong><p>Pizza artesanal, feita com tempo e bons ingredientes.</p></div><div><span>Ter a dom · 18h às 23h</span><span>Projeto educacional — pagamentos simulados</span></div></footer>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
